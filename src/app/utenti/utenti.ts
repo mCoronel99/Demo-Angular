@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { utenteService } from './utenti.service';
+import { Component , signal } from '@angular/core';
+import { UtenteService } from './utenti.service';
+import { Utente } from './utenti.model';
 
 @Component({
   imports: [],
@@ -8,9 +9,14 @@ import { utenteService } from './utenti.service';
   templateUrl: './utenti.html',
 })
 export class Utenti {
-
-  private utenteService:utenteService;
-  constructor(utenteService:utenteService){
-    this.utenteService = utenteService;
+  constructor(private utenteService:UtenteService,
+  ){}
+  
+  utenteSelezionato = signal<Utente | null>(null);
+  getUtente(id:number){
+    this.utenteService.httpGet(id).subscribe( utente =>{
+      console.log(utente);
+      this.utenteSelezionato.set(utente);
+    })
   }
 }
