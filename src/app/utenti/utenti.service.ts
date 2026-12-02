@@ -11,9 +11,22 @@ export class UtenteService{
 
     constructor(private http:HttpClient){}
     
-    private baseUrl = "http://localhost:8080/api/utente/";
+    private baseUrl = "http://localhost:8080/api/utente";
 
     httpGet(id:number){
-        return this.http.get<Utente>(this.baseUrl + id)
+        return this.http.get<Utente>(`${this.baseUrl}/${id}`)//puoi anche concatenare così
+    }
+
+    httpPost(utente:{nome:string, cognome: string}){
+        return this.http.post<Utente>(this.baseUrl, utente);
+    }
+
+    httpPut(id:number, utente:{nome:string, cognome: string}){
+
+        return this.http.put<Utente>(`${this.baseUrl}/${id}`, utente)
+    }
+
+    httpDelete(id:number){
+        return this.http.delete(`${this.baseUrl}/${id}`)
     }
 }

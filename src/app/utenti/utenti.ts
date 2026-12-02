@@ -1,9 +1,12 @@
 import { Component , signal } from '@angular/core';
 import { UtenteService } from './utenti.service';
 import { Utente } from './utenti.model';
+import { FormsModule, NgForm } from '@angular/forms';
+import { error } from 'console';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  imports: [],
+  imports: [FormsModule],
   selector: 'app-utenti',
   styleUrl: './utenti.css',
   templateUrl: './utenti.html',
@@ -11,12 +14,96 @@ import { Utente } from './utenti.model';
 export class Utenti {
   constructor(private utenteService:UtenteService,
   ){}
-  
+  id:number = 0;
+  errorissimo = signal('')
   utenteSelezionato = signal<Utente | null>(null);
-  getUtente(id:number){
-    this.utenteService.httpGet(id).subscribe( utente =>{
-      console.log(utente);
+  utenteCreato = signal<Utente | null>(null)
+  erroreDiPut = signal('');
+  utenteVuoto ={
+    nome: '',
+    cognome: ''
+  }
+  insUtentePut ={
+    nome: '',
+    cognome: ''
+  }
+  utentePut = signal<Utente|null>(null);
+  utenteCercato = signal<Utente|null>(null)
+
+  getUtente(id:number, form:NgForm) {
+      this.utenteSelezionato.set(null)
+      this.errorissimo.set('');
+      this.erroreDiPut.set('');
+      this.utenteCreato.set(null);
+      this.utentePut.set(null)
+      this.utenteService.httpGet(id).subscribe({next: utente =>{
+      console.log(utente),
       this.utenteSelezionato.set(utente);
+      form.resetForm({
+        id:0
+      })
+      
+    },
+    error: (errore: HttpErrorResponse) =>{
+      if(errore.status === 404) {
+        this.errorissimo.set('utente non trovato');
+      } else {
+        this.errorissimo.set('Errore durante la ricerca')
+      }
+    }
+  })
+  }
+
+  postUtente(utente:{nome: string, cognome:string}, form:NgForm){
+    this.errorissimo.set('');
+    this.erroreDiPut.set('');
+    this.utenteSelezionato.set(null)
+    this.utentePut.set(null)
+    this.utenteService.httpPost(utente).subscribe({
+      next: risposta =>{
+        this.utenteCreato.set(risposta);
+        form.resetForm({
+          nome:'',
+          cognome: ''
+        })
+      }, error: (error:HttpErrorResponse) =>{
+        if(error.status === 400) {
+          this.errorissimo.set('utente non creato')
+        } else{
+          this.errorissimo.set('errore generico')
+        }
+      }
+    }) 
+  }
+
+  PutUtente(id:number, utente:{nome:string, cognome: string}, form:NgForm){
+    this.id = 0;
+    this.errorissimo.set('')
+    this.utenteSelezionato.set(null);
+    this.utenteCreato.set(null);
+    this.erroreDiPut.set('');
+    this.utenteService.httpPut(id, utente).subscribe({next: nuovoCampo => {
+      this.utentePut.set(nuovoCampo);
+      form.resetForm({
+        nome: '',
+        cognome: '',
+      })
+    },
+    error: (error:HttpErrorResponse) =>{
+      if(error.status === 404){
+        this.erroreDiPut.set('L\'utente che stai cercando di modificare non esiste')
+      } else{
+        this.erroreDiPut.set('Errore nella modifica dell\'utente')
+      }
+    }
     })
+  }
+
+  DeleteUtente(id:number, deleteForm:NgForm){
+    id = 0;
+    this.utenteService.httpDelete(id).subscribe({next: id =>{
+      
+    }})
+
   }
 }
