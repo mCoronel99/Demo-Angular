@@ -15,6 +15,9 @@ export class Utenti {
   constructor(private utenteService:UtenteService,
   ){}
   id:number = 0;
+  idDelete:number = 0;
+  eliminato = signal(false);
+  erroreDelete = signal('');
   errorissimo = signal('')
   utenteSelezionato = signal<Utente | null>(null);
   utenteCreato = signal<Utente | null>(null)
@@ -27,6 +30,7 @@ export class Utenti {
     nome: '',
     cognome: ''
   }
+  messaggio = signal('');
   utentePut = signal<Utente|null>(null);
   utenteCercato = signal<Utente|null>(null)
 
@@ -100,10 +104,25 @@ export class Utenti {
   }
 
   DeleteUtente(id:number, deleteForm:NgForm){
-    id = 0;
-    this.utenteService.httpDelete(id).subscribe({next: id =>{
-      
-    }})
-
+    this.erroreDelete.set('');
+    this.eliminato.set(false);
+    this.utenteService.httpDelete(id).subscribe({
+      next: (risposta: string) =>{
+        this.eliminato.set(true);
+        this.messaggio.set(risposta);
+        deleteForm.resetForm({
+          idDelete: 0
+        });
+      },
+      error: (error:HttpErrorResponse) =>{
+        if(error.status === 404){
+          this.erroreDelete.set('L\'utente che stai cercando di eliminare non esiste')
+          this.eliminato.set(false);
+        } else{
+          this.erroreDelete.set('Errore nella cancellazione dell\'utente')
+          this.eliminato.set(false);
+        }
+      }
+    });
   }
 }

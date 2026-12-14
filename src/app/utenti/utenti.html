@@ -46,3 +46,15 @@
 } @else {
     {{erroreDiPut()}}
 }
+
+<h1>DELETE</h1>
+<form #formDelete="ngForm" (ngSubmit)="DeleteUtente(idDelete, formDelete)">
+    <input [(ngModel)] = idDelete name= "idDelete" type="number">
+    <button>Elimina Utente</button>
+</form>
+
+@if (eliminato()) {
+    <p>{{messaggio()}}</p>
+} @else {
+    <p>{{erroreDelete()}}</p>
+}
