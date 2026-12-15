@@ -1,8 +1,8 @@
 <h1>Utente</h1>
 
 <h1>GET</h1>
-<form #formUtente=ngForm (ngSubmit)="getUtente(id, formUtente)">
-<input [(ngModel)] = id name="id" type="number">
+<form #formGet=ngForm (ngSubmit)="getUtente(idGet, formGet)">
+<input [(ngModel)] = idGet name="idGet" type="number">
 <button>Get Utente</button>
 </form>
 
@@ -15,7 +15,7 @@
 }
 
 <h1>POST</h1>
-<form #formUtente= "ngForm" (ngSubmit)="postUtente(utenteVuoto, formUtente)">
+<form #formPost= "ngForm" (ngSubmit)="postUtente(utenteVuoto, formPost)">
     <input [(ngModel)] = utenteVuoto.nome name="nome">
     <input [(ngModel)] = utenteVuoto.cognome name="cognome">
     <button>Invia Utente</button>
@@ -31,8 +31,8 @@
 
 <h1>PUT</h1>
 
-<form #formPut="ngForm" (ngSubmit)="PutUtente(id ,insUtentePut, formPut)">
-    <input [(ngModel)]= id name="id">
+<form #formPut="ngForm" (ngSubmit)="PutUtente(idPut ,insUtentePut, formPut)">
+    <input [(ngModel)]= idPut name="idPut" type="number">
     <input [(ngModel)]="insUtentePut.nome" name="nome">
     <input [(ngModel)]="insUtentePut.cognome" name="cognome">
     <button>Modifica utente</button>
@@ -55,6 +55,6 @@
 
 @if (eliminato()) {
     <p>{{messaggio()}}</p>
-} @else {
+} @else if(erroreDelete()) {
     <p>{{erroreDelete()}}</p>
 }

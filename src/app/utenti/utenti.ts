@@ -14,7 +14,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class Utenti {
   constructor(private utenteService:UtenteService,
   ){}
-  id:number = 0;
+  idGet:number = 0;
+  idPut:number = 0;
   idDelete:number = 0;
   eliminato = signal(false);
   erroreDelete = signal('');
@@ -44,7 +45,7 @@ export class Utenti {
       console.log(utente),
       this.utenteSelezionato.set(utente);
       form.resetForm({
-        id:0
+        idGet:0
       })
       
     },
@@ -81,11 +82,12 @@ export class Utenti {
   }
 
   PutUtente(id:number, utente:{nome:string, cognome: string}, form:NgForm){
-    this.id = 0;
+    this.idPut = 0;
     this.errorissimo.set('')
     this.utenteSelezionato.set(null);
     this.utenteCreato.set(null);
     this.erroreDiPut.set('');
+    this.utentePut.set(null);
     this.utenteService.httpPut(id, utente).subscribe({next: nuovoCampo => {
       this.utentePut.set(nuovoCampo);
       form.resetForm({
@@ -117,10 +119,8 @@ export class Utenti {
       error: (error:HttpErrorResponse) =>{
         if(error.status === 404){
           this.erroreDelete.set('L\'utente che stai cercando di eliminare non esiste')
-          this.eliminato.set(false);
         } else{
           this.erroreDelete.set('Errore nella cancellazione dell\'utente')
-          this.eliminato.set(false);
         }
       }
     });
