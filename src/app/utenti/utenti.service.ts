@@ -31,4 +31,8 @@ export class UtenteService{
             responseType: 'text'
         })
     }
+
+    httpPatch(id:number, utente:{nome?:string, cognome?:string}){
+        return this.http.patch<Utente>(`${this.baseUrl}/${id}`, utente)
+    }
 }

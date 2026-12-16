@@ -58,3 +58,19 @@
 } @else if(erroreDelete()) {
     <p>{{erroreDelete()}}</p>
 }
+
+<h1>PATCH</h1>
+<form #formPatch="ngForm" (ngSubmit)="patchUtente(idPatch, insUtentePatch, formPatch)">
+    <input [(ngModel)] = idPatch name= "idPatch" type="number">
+    <input [(ngModel)]="insUtentePatch.nome" name="nome">
+    <input [(ngModel)]="insUtentePatch.cognome" name="cognome">
+    <button>Modifica Utente</button>
+</form>
+@if( utentePatch(); as utentePatch){
+    <p>Utente Modificato con successo</p>
+    <p>ID: {{utentePatch.id}}</p>
+    <p>Nome: {{utentePatch.nome}}</p>
+    <p>Cognome: {{utentePatch.cognome}}</p>
+} @else {
+    {{errorediPatch()}}
+}

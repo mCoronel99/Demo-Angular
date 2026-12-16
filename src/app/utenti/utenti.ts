@@ -17,6 +17,7 @@ export class Utenti {
   idGet:number = 0;
   idPut:number = 0;
   idDelete:number = 0;
+  idPatch:number = 0;
   eliminato = signal(false);
   erroreDelete = signal('');
   errorissimo = signal('')
@@ -31,9 +32,15 @@ export class Utenti {
     nome: '',
     cognome: ''
   }
+  insUtentePatch ={
+    nome: '',
+    cognome: '',
+  }
   messaggio = signal('');
   utentePut = signal<Utente|null>(null);
   utenteCercato = signal<Utente|null>(null)
+  utentePatch = signal<Utente|null>(null)
+  errorediPatch = signal('');
 
   getUtente(id:number, form:NgForm) {
       this.utenteSelezionato.set(null)
@@ -125,4 +132,43 @@ export class Utenti {
       }
     });
   }
-}
+
+  patchUtente(id:number, utente: {nome?:string, cognome?:string}, form: NgForm){
+    this.utentePatch.set(null);
+    this.errorediPatch.set('');
+    
+    if(!utente.nome && !utente.cognome){
+      this.errorediPatch.set('Devi inserire almeno un campo da modificare')
+      return;
+    }
+
+    const datiDaInviare: { nome?: string, cognome?: string } = {};
+    
+    if (utente.nome) {
+      datiDaInviare.nome = utente.nome;
+    }
+    
+    if (utente.cognome) {
+      datiDaInviare.cognome = utente.cognome;
+    }
+
+    this.utenteService.httpPatch(id, datiDaInviare).subscribe({
+      next: (risposta: Utente) => {
+        this.utentePatch.set(risposta);
+        form.resetForm({
+          idPatch: 0,
+          nome: '',
+          cognome: ''
+        })
+      },
+      error:(error: HttpErrorResponse) =>{
+        if(error.status === 404){
+          this.errorediPatch.set('L\'utente che stai cercando di modificare non esiste')
+        } else{
+          this.errorediPatch.set('Errore nella modifica dell\'utente')
+        }
+      }
+        })
+      }
+    }  
+  
